@@ -44,6 +44,12 @@ link_file "$DOTFILES_ROOT/settings/gitignore-global.symlink" "$HOME/.gitignore-g
 # Starship prompt config
 link_file "$DOTFILES_ROOT/settings/starship.toml.symlink" "$HOME/.starship.toml"
 
+# OpenCode config — keep dependencies and machine-local state outside the repo
+opencode_dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+mkdir -p "$opencode_dir"
+link_file "$DOTFILES_ROOT/settings/opencode.jsonc.symlink" "$opencode_dir/opencode.jsonc"
+link_file "$DOTFILES_ROOT/settings/opencode-cli.json.symlink" "$opencode_dir/cli.json"
+
 # Tmux config
 link_file "$DOTFILES_ROOT/settings/tmux.conf.symlink" "$HOME/.tmux.conf"
 

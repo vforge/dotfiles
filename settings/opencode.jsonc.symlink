@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [{
+    "package": "./claude-plugin-skills",
+    "options": {
+      "excludeMarketplaces": ["claude-plugins-official"]
+    }
+  }],
+  "mcp": {
+    "servers": {
+      "fandom": {
+        "type": "remote",
+        "url": "{file:~/.config/opencode/fandom-mcp-url}"
+      }
+    }
+  }
+}

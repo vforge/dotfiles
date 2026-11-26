@@ -70,6 +70,7 @@ Existing files and macOS settings you've already set are kept and reported. Add 
 - **Google Cloud SDK** — Auto-loaded if installed — [cloud.google.com/sdk](https://cloud.google.com/sdk)
 - **LM Studio CLI** (`lms`) — PATH added for local model inference — [GitHub](https://github.com/lmstudio-ai)
 - **Pi coding agent** — Personal Pi package + `pissh` notes — [PI.md](PI.md)
+- **OpenCode** — `settings/opencode.jsonc.symlink` and `settings/opencode-cli.json.symlink` manage `opencode.jsonc` and `cli.json` in `${XDG_CONFIG_HOME:-$HOME/.config}/opencode`. Installed by the `links` step; existing files are kept unless `--force` is passed, which backs them up first. Plugins, dependencies, credentials, and machine-local state remain untracked; the work MCP server reads its URL from an untracked `fandom-mcp-url` file in the same directory.
 - **rbenv** — Ruby version manager (loaded if available) — [rbenv.github.io](https://github.com/rbenv/rbenv)
 - **GRC** — Colorizes unix tools (loaded if available) — [GitHub](https://github.com/garabik/grc)
 
