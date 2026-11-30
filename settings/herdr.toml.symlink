@@ -6,6 +6,7 @@ onboarding = false
 tab_bar_right_separator = " · "
 tab_bar_right = [
   { type = 'command', command = 'cat "$HOME/.local/state/herdr/plugins/hhdebb.herdr-radar/tabbar${HERDR_SESSION:+-$HERDR_SESSION}.txt"', interval_seconds = 6, timeout_seconds = 2 },
+  { type = "command", command = "'$HOME/.local/state/herdr/plugins/herdr-stats/bin/herdr-stats-bar'", interval_seconds = 1, timeout_seconds = 2 },
 ]
 # <<< herdr-radar tab-bar block
 
@@ -116,6 +117,31 @@ key = "prefix+c"
 type = "plugin_action"
 command = "herdr-newtab-plus.open"
 description = "new tab: folder + agent"
+
+[[keys.command]]
+key = "prefix+shift+a"
+type = "plugin_action"
+command = "herdr-agent-grid.open"
+description = "agent grid"
+
+# Annotate: its suggested prefix+a/m/d keys are taken, so these use free ones
+[[keys.command]]
+key = "prefix+shift+c"
+type = "plugin_action"
+command = "annotate.capture"
+description = "annotate text"
+
+[[keys.command]]
+key = "prefix+shift+o"
+type = "plugin_action"
+command = "annotate.last"
+description = "review the agent's last reply"
+
+[[keys.command]]
+key = "prefix+ctrl+s"
+type = "plugin_action"
+command = "annotate.send-archive"
+description = "send annotations to the agent and archive them"
 
 # Replaces herdr's built-in new_worktree key
 [[keys.command]]

@@ -6,3 +6,7 @@ jeffarese/herdr-bar
 smarzban/herdr-file-viewer
 devashish2203/herdr-worktrunk
 nicosuave/memex
+jeffarese/herdr-newtab-plus
+jeffarese/herdr-agent-grid
+plannotator/herdr-annotate
+jeffarese/herdr-stats
