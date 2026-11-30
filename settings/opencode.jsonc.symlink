@@ -11,6 +11,16 @@
       "fandom": {
         "type": "remote",
         "url": "{file:~/.config/opencode/fandom-mcp-url}"
+      },
+      "admanager": {
+        "type": "remote",
+        "url": "https://admanager.googleapis.com/mcp",
+        "oauth": {
+          "client_secret": "{file:~/.local/share/opencode/admanager-oauth-client-secret}",
+          "client_id": "{file:~/.local/share/opencode/admanager-oauth-client-id}",
+          "callback_port": 8787,
+          "redirect_uri": "http://localhost:8787/callback"
+        }
       }
     }
   }
