@@ -32,6 +32,7 @@ next_agent = "prefix+ctrl+n"
 previous_agent = "prefix+ctrl+p"
 last_pane = "prefix+;"
 clear_pane = "prefix+ctrl+k"
+new_tab = ""  # prefix+c opens herdr-newtab-plus instead
 
 # Ghostty doesn't send Option as Alt, so popups avoid alt+ bindings
 [[keys.command]]
@@ -95,11 +96,26 @@ type = "plugin_action"
 command = "nicosuave.memex.resume-last"
 description = "memex resume last session"
 
+# Agents listed here have no session ID saved and won't auto-resume after a restart
+[[keys.command]]
+key = "prefix+shift+s"
+type = "popup"
+command = '''out=$(herdr agent list | jq -r '.result.agents[] | select(.agent_session == null) | "\(.pane_id)\t\(.agent)\t\(.terminal_title_stripped // "")"'); [ -n "$out" ] && printf 'agents without session IDs (will NOT resume after restart):\n%s\n' "$out" || echo "all agents have session IDs"; read -rsn1'''
+description = "agents without session IDs"
+width = "70%"
+height = "40%"
+
 [[keys.command]]
 key = "prefix+i"
 type = "plugin_action"
 command = "ray.plugin-manager.open"
 description = "plugin manager"
+
+[[keys.command]]
+key = "prefix+c"
+type = "plugin_action"
+command = "herdr-newtab-plus.open"
+description = "new tab: folder + agent"
 
 # Replaces herdr's built-in new_worktree key
 [[keys.command]]
