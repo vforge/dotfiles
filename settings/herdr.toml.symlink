@@ -124,6 +124,12 @@ type = "plugin_action"
 command = "herdr-agent-grid.open"
 description = "agent grid"
 
+[[keys.command]]
+key = "prefix+shift+b"
+type = "shell"
+command = "terminal-browser --split right"
+description = "browser (split right)"
+
 # Annotate: its suggested prefix+a/m/d keys are taken, so these use free ones
 [[keys.command]]
 key = "prefix+shift+c"
