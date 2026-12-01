@@ -135,6 +135,16 @@ A saved machine targets one session, not every session on the host. Use `--remot
 
 The local client supplies the theme, sidebar layout and keys. The remote server owns its panes, agents, plugins and commands; Herdr does **not** copy local plugins or tools to it. Install the tools/plugins needed there separately. Copying the whole local config is not required for the shared sidebar layout.
 
+### Copy these dotfiles and install plugins remotely
+
+```bash
+bin/herdr-push-config '<user>@<host>'  # run from this checkout; an SSH alias also works
+```
+
+Install Herdr on the remote host first (on `PATH` or in `~/.local/bin`). The script validates and copies the checkout’s `config.toml` and plugin settings, backs up changed remote files as `*.backup.*`, and installs missing plugins from `settings/herdr-plugins.txt`. It leaves existing plugin versions and session data alone. It does not install system dependencies such as Git, Node, Worktrunk, or memex.
+
+The script does not reload or restart a running server. Press `C-a r` to reload its config if needed; see below to start Radar on an already-running server.
+
 ### Fix blank remote names / missing sidebar details
 
 These dotfiles use Radar's custom `$group`, `$title_*`, `$logo*` and `$space_label` tokens. If Local looks right but Remote shows only state dots or a branch, the remote server may have no Radar daemon publishing those tokens—even though Herdr knows the agent titles and workspace names.

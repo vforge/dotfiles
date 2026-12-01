@@ -1,0 +1,114 @@
+#!/bin/sh
+# Push the dotfiles' Herdr settings and install missing plugins over SSH.
+set -eu
+
+usage() {
+  printf 'Usage: %s user@server\n       %s ssh-alias\n' "${0##*/}" "${0##*/}"
+}
+
+if [ "$#" -eq 1 ] && { [ "$1" = '-h' ] || [ "$1" = '--help' ]; }; then
+  usage
+  exit 0
+fi
+if [ "$#" -ne 1 ]; then
+  usage >&2
+  exit 2
+fi
+case $1 in
+  ''|-*) usage >&2; exit 2 ;;
+esac
+
+settings=$(CDPATH='' cd "$(dirname "$0")/../settings" && pwd -P)
+umask 077
+bundle=$(mktemp -d)
+trap 'rm -rf "$bundle"' 0
+
+# Radar can write the local absolute home path back into its tab-bar command.
+awk '
+  BEGIN { home = ENVIRON["HOME"] "/" }
+  {
+    line = $0
+    while (i = index(line, home)) {
+      printf "%s$HOME/", substr(line, 1, i - 1)
+      line = substr(line, i + length(home))
+    }
+    print line
+  }
+' "$settings/herdr.toml.symlink" > "$bundle/config.toml"
+cp "$settings/herdr-plugins.txt" "$bundle/plugins.txt"
+mkdir "$bundle/plugin-config"
+for pair in hhdebb.herdr-radar:herdr-radar persiyanov.reviewr:herdr-reviewr worktrunk:herdr-worktrunk; do
+  dir="$bundle/plugin-config/${pair%%:*}"
+  mkdir "$dir"
+  cp "$settings/${pair#*:}.toml.symlink" "$dir/config.toml"
+done
+cp "$settings/herdr-radar-render.cjs" "$bundle/plugin-config/hhdebb.herdr-radar/render.cjs"
+
+cat > "$bundle/apply.sh" <<'REMOTE'
+set -eu
+export PATH="$PATH:$HOME/.local/bin"
+if ! command -v herdr >/dev/null 2>&1; then
+  echo 'herdr-push-config: install Herdr on the remote host first.' >&2
+  exit 1
+fi
+
+bundle=$1
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/herdr"
+config_path="${HERDR_CONFIG_PATH:-$config_dir/config.toml}"
+HERDR_CONFIG_PATH="$bundle/config.toml" herdr config check
+installed=$(herdr plugin list)
+
+copy_config() (
+  src=$1 dst=$2
+  if [ -d "$dst" ] || { [ -e "$dst" ] && [ ! -f "$dst" ] && [ ! -L "$dst" ]; }; then
+    printf 'herdr-push-config: refusing to replace %s (not a config file)\n' "$dst" >&2
+    exit 1
+  fi
+  if [ -f "$dst" ] && cmp -s "$src" "$dst"; then
+    exit 0
+  fi
+
+  mkdir -p "$(dirname "$dst")"
+  staged=$(mktemp "${dst}.new.XXXXXX")
+  trap 'rm -f "$staged"' 0
+  cp "$src" "$staged"
+  if [ -e "$dst" ] || [ -L "$dst" ]; then
+    backup=$(mktemp "${dst}.backup.XXXXXX")
+    if ! cp -P "$dst" "$backup"; then
+      rm -f "$backup"
+      exit 1
+    fi
+    printf 'Backed up %s to %s\n' "$dst" "$backup"
+  fi
+  mv -f "$staged" "$dst"
+  printf 'Copied %s\n' "$dst"
+)
+
+copy_config "$bundle/config.toml" "$config_path"
+for src in "$bundle"/plugin-config/*/*; do
+  copy_config "$src" "$config_dir/plugins/config/${src#"$bundle/plugin-config/"}"
+done
+
+status=0
+while IFS= read -r repo || [ -n "$repo" ]; do
+  case $repo in ''|\#*) continue ;; esac
+  if printf '%s\n' "$installed" | grep -Fq "github:$repo@"; then
+    printf 'Already installed: %s\n' "$repo"
+  elif ! herdr plugin install -y "$repo" </dev/null; then
+    printf 'herdr-push-config: could not install %s\n' "$repo" >&2
+    status=1
+  fi
+done < "$bundle/plugins.txt"
+exit "$status"
+REMOTE
+
+COPYFILE_DISABLE=1 tar -cf "$bundle/push.tar" -C "$bundle" config.toml plugin-config plugins.txt apply.sh
+# Send just the bundle in one SSH connection. Explicit sh also works with a non-POSIX login shell.
+ssh -T -- "$1" 'sh -c '\''
+  set -eu
+  umask 077
+  bundle=$(mktemp -d)
+  trap "rm -rf \"\$bundle\"" 0
+  tar -xf - -C "$bundle"
+  sh "$bundle/apply.sh" "$bundle"
+'\''' < "$bundle/push.tar"
